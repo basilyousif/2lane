@@ -1,5 +1,6 @@
 """FastAPI entry point for the gateway."""
 
+import asyncio
 import json
 import os
 from collections.abc import AsyncIterator
@@ -40,9 +41,12 @@ def frame(kind: str, **fields: object) -> str:
     return json.dumps({"type": kind, **fields}) + "\n"
 
 
-def create_app(backend: Backend | None = None) -> FastAPI:
+def create_app(
+    backend: Backend | None = None, *, request_timeout: float = 40, max_active: int = 2
+) -> FastAPI:
     app = FastAPI(title="LLM Routing Gateway")
     active_backend = backend if backend is not None else configured_backend()
+    active_requests = 0
 
     @app.get("/health")
     async def health() -> dict[str, str]:
@@ -51,27 +55,56 @@ def create_app(backend: Backend | None = None) -> FastAPI:
     @app.post("/v1/generate")
     async def generate(request: GenerateRequest) -> StreamingResponse:
         async def events() -> AsyncIterator[str]:
-            started = perf_counter()
-            first_text_ms = None
-            route = choose_route(request.profile, request.task, request.prompt)
-            yield frame("route", profile=route.profile, model=active_backend.model_for(route.profile), reason=route.reason)
+            nonlocal active_requests
+            if active_requests >= max_active:
+                yield frame("error", code="overloaded")
+                return
+
+            active_requests += 1
             try:
-                async with aclosing(active_backend.stream(request.prompt, route.profile)) as stream:
-                    async for item in stream:
-                        if isinstance(item, Usage):
-                            yield frame(
-                                "done", first_text_ms=first_text_ms,
-                                total_ms=(perf_counter() - started) * 1000,
-                                input_tokens=item.input_tokens, output_tokens=item.output_tokens,
-                            )
+                started = perf_counter()
+                deadline = started + request_timeout
+                route = choose_route(request.profile, request.task, request.prompt)
+                profile = route.profile
+                reason = route.reason
+                attempts = 2 if request.profile == "auto" else 1
+                first_text_ms = None
+
+                for attempt in range(attempts):
+                    try:
+                        async with aclosing(active_backend.stream(request.prompt, profile)) as stream:
+                            while True:
+                                remaining = deadline - perf_counter()
+                                if remaining <= 0:
+                                    raise TimeoutError
+                                async with asyncio.timeout(remaining):
+                                    item = await anext(stream)
+                                if isinstance(item, Usage):
+                                    if first_text_ms is None:
+                                        raise BackendError("Model returned no text.")
+                                    yield frame(
+                                        "done", first_text_ms=first_text_ms,
+                                        total_ms=(perf_counter() - started) * 1000,
+                                        input_tokens=item.input_tokens, output_tokens=item.output_tokens,
+                                    )
+                                    return
+                                if not item:
+                                    continue
+                                if first_text_ms is None:
+                                    first_text_ms = (perf_counter() - started) * 1000
+                                    yield frame("route", profile=profile, model=active_backend.model_for(profile), reason=reason)
+                                yield frame("chunk", text=item)
+                    except TimeoutError:
+                        yield frame("error", code="timeout")
+                        return
+                    except (BackendError, StopAsyncIteration):
+                        if first_text_ms is not None or attempt + 1 == attempts:
+                            yield frame("error", code="upstream_error")
                             return
-                        if item:
-                            if first_text_ms is None:
-                                first_text_ms = (perf_counter() - started) * 1000
-                            yield frame("chunk", text=item)
-            except BackendError:
-                pass
-            yield frame("error", code="upstream_error")
+                        profile = "strong" if profile == "fast" else "fast"
+                        reason = "fallback_after_upstream_error"
+            finally:
+                active_requests -= 1
 
         return StreamingResponse(events(), media_type="application/x-ndjson")
 
