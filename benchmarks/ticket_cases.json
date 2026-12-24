@@ -1,0 +1,142 @@
+[
+  {
+    "id": "single-01",
+    "prompt": "Return only the ticket ID. Rory closed ticket TK-714 before lunch.",
+    "accepted": [
+      "TK-714"
+    ]
+  },
+  {
+    "id": "single-02",
+    "prompt": "Give the ticket ID with no extra text. Request TK-882 was moved to next week.",
+    "accepted": [
+      "TK-882"
+    ]
+  },
+  {
+    "id": "single-03",
+    "prompt": "Which ticket ID is mentioned? Output just the identifier. By 4 pm, case TK-439 had been assigned to Lane.",
+    "accepted": [
+      "TK-439"
+    ]
+  },
+  {
+    "id": "single-04",
+    "prompt": "Return the ticket ID alone. Update: 35 users were affected, owner Kim, incident ticket TK-2074.",
+    "accepted": [
+      "TK-2074"
+    ]
+  },
+  {
+    "id": "single-05",
+    "prompt": "Read the support note and output the ticket ID only: (TK-318) scheduled for review on Tuesday.",
+    "accepted": [
+      "TK-318"
+    ]
+  },
+  {
+    "id": "single-06",
+    "prompt": "Extract the ticket ID from this update. Reply with only the ID. Team reopened tk-512 after the deploy.",
+    "accepted": [
+      "TK-512"
+    ]
+  },
+  {
+    "id": "single-07",
+    "prompt": "Return one ticket ID only: TK-903 is assigned to West. Jenna confirmed TK-903 this morning.",
+    "accepted": [
+      "TK-903"
+    ]
+  },
+  {
+    "id": "single-08",
+    "prompt": "What is the ticket ID? Give only that. Subject: agent follow-up for TK-0063, room 17.",
+    "accepted": [
+      "TK-0063"
+    ]
+  },
+  {
+    "id": "single-09",
+    "prompt": "Copy the ticket identifier and nothing else. Reference TK-86411 was recorded by Jules.",
+    "accepted": [
+      "TK-86411"
+    ]
+  },
+  {
+    "id": "single-10",
+    "prompt": "Return only the support ticket ID. An order numbered 8891 has a complaint under TK-466.",
+    "accepted": [
+      "TK-466"
+    ]
+  },
+  {
+    "id": "single-11",
+    "prompt": "Output the ticket ID exactly. Text: archive complete [TK-725].",
+    "accepted": [
+      "TK-725"
+    ]
+  },
+  {
+    "id": "single-12",
+    "prompt": "Give only the ticket ID. At 08:20 the operations team linked TSK-008 in the notes for ticket TK-1728.",
+    "accepted": [
+      "TK-1728"
+    ]
+  },
+  {
+    "id": "single-13",
+    "prompt": "Return only the ticket ID. Payment case 102 and user 762 had ticket TK-681 confirmed.",
+    "accepted": [
+      "TK-681"
+    ]
+  },
+  {
+    "id": "multi-01",
+    "prompt": "Return only the replacement ticket ID. TK-330 is obsolete. Use TK-937 instead.",
+    "accepted": [
+      "TK-937"
+    ]
+  },
+  {
+    "id": "multi-02",
+    "prompt": "Return only the resolved ticket ID. TK-228 is pending, and TK-617 is resolved.",
+    "accepted": [
+      "TK-617"
+    ]
+  },
+  {
+    "id": "multi-03",
+    "prompt": "Which ticket did Rosa open? Return only the ID. Rosa opened TK-113, and Omar opened TK-554.",
+    "accepted": [
+      "TK-113"
+    ]
+  },
+  {
+    "id": "multi-04",
+    "prompt": "Return only the newer ticket ID. TK-972 was opened last month and TK-491 was opened today.",
+    "accepted": [
+      "TK-491"
+    ]
+  },
+  {
+    "id": "multi-05",
+    "prompt": "Return only the escalated ticket ID. TK-826 was closed, TK-248 was escalated, and TK-708 is waiting.",
+    "accepted": [
+      "TK-248"
+    ]
+  },
+  {
+    "id": "missing-01",
+    "prompt": "Return only the ticket ID, or NONE if absent. Clara wrote that the review was moved to Friday.",
+    "accepted": [
+      "NONE"
+    ]
+  },
+  {
+    "id": "missing-02",
+    "prompt": "Return only the ticket ID starting with TK-, or NONE if absent. The order ID was OR-877 and the room was 70.",
+    "accepted": [
+      "NONE"
+    ]
+  }
+]
