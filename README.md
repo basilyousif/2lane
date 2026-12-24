@@ -35,7 +35,7 @@ The PowerShell equivalent sends JSON through standard input to preserve quoting.
 Responses use newline-delimited JSON. The `route` identifies the model, each `chunk` carries text, and `done` contains timing and token usage. An `error` event ends a failed stream.
 
 ```json
-{"type":"route","profile":"strong","model":"test-strong"}
+{"type":"route","profile":"strong","model":"test-strong","reason":"general_or_reasoning_task"}
 {"type":"chunk","text":"Test "}
 {"type": "chunk", "text": "response."}
 {"type":"done","first_text_ms":0.1,"total_ms":0.2,"input_tokens":null,"output_tokens":null}
@@ -45,7 +45,7 @@ Responses use newline-delimited JSON. The `route` identifies the model, each `ch
 
 Start Ollama and pull `qwen2.5:0.5b` and `qwen2.5:3b`. Set `GATEWAY_OLLAMA_URL` to its address, such as `http://127.0.0.1:11434`, before starting the gateway. Override model tags with `GATEWAY_FAST_MODEL` and `GATEWAY_STRONG_MODEL` if needed.
 
-The request accepts `"profile":"fast"` or `"profile":"strong"`. The default is `strong`. The gateway reports time to first non-empty text chunk and total time in milliseconds. The test backend reports null token counts.
+Use `profile: "fast"` or `profile: "strong"` to pick a model. The default `auto` routes extraction and classification prompts of up to 240 characters to the fast model. Set the request’s `task` to `extract`, `classify`, `reason`, or `general`. The default task is `general`, which routes to the strong model. Each route event includes the reason. The gateway reports time to first non-empty text chunk and total time in milliseconds. The test backend reports null token counts.
 
 ## Verify
 

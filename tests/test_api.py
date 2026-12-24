@@ -40,6 +40,7 @@ async def test_health(client):
         {"prompt": "a" * 4097},
         {"prompt": "hello", "model": "unknown"},
         {"prompt": "hello", "profile": "missing"},
+        {"prompt": "hello", "task": "unknown"},
     ],
 )
 async def test_invalid_requests_are_rejected(client, body):
@@ -60,7 +61,7 @@ async def test_test_backend_response(client):
     assert response.headers["content-type"] == "application/x-ndjson"
     events = [json.loads(line) for line in response.iter_lines()]
     assert events[:-1] == [
-        {"type": "route", "profile": "strong", "model": "test-strong"},
+        {"type": "route", "profile": "strong", "model": "test-strong", "reason": "general_or_reasoning_task"},
         {"type": "chunk", "text": "Test "},
         {"type": "chunk", "text": "response."},
     ]
@@ -115,3 +116,9 @@ async def test_first_chunk_arrives_before_backend_finishes():
             allow_second_chunk.set()
             server.should_exit = True
             await asyncio.wait_for(task, timeout=5)
+
+async def test_auto_route_uses_caller_task(client):
+    response = await client.post("/v1/generate", json={"prompt": "Find the ID", "task": "extract"})
+    assert json.loads(next(response.iter_lines())) == {
+        "type": "route", "profile": "fast", "model": "test-fast", "reason": "short_extraction_or_classification",
+    }
