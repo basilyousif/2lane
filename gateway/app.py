@@ -44,7 +44,7 @@ def frame(kind: str, **fields: object) -> str:
 def create_app(
     backend: Backend | None = None, *, request_timeout: float = 40, max_active: int = 2
 ) -> FastAPI:
-    app = FastAPI(title="LLM Routing Gateway")
+    app = FastAPI(title="2Lane")
     active_backend = backend if backend is not None else configured_backend()
     active_requests = 0
 

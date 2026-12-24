@@ -1,31 +1,40 @@
-# LLM Routing Gateway
+# 2Lane
 
-A FastAPI service for streaming model responses. Without model configuration it uses a deterministic test backend, so the quickstart needs no model or API key.
+A FastAPI gateway that routes requests between two local models and streams their responses. Without model configuration it uses a deterministic test backend, so the quickstart needs no model or API key.
 
-**[Replay recorded requests](https://basilyousif.github.io/llm-routing-gateway/)** · [Benchmark report](benchmarks/README.md)
+**[Replay recorded requests](https://basilyousif.github.io/2lane/)** · [Benchmark report](benchmarks/README.md)
 
-## Architecture
+## System architecture
 
 ```mermaid
-flowchart LR
-    Client["Client"] --> API["FastAPI streaming endpoint"]
-    API --> Router["Validate request and choose a profile"]
-    Router --> Small["Fast model · Qwen2.5 0.5B"]
-    Router --> Large["Strong model · Qwen2.5 3B"]
-    Small --> Stream["NDJSON route, text, and usage"]
-    Large --> Stream
+flowchart TD
+    Client["Client"]
+    API["FastAPI<br/>Validate request, cap active streams, apply deadline"]
+    Router["2Lane routing policy<br/>Profile, task type, and prompt length"]
+    Fast["Ollama fast model<br/>Qwen2.5 0.5B"]
+    Strong["Ollama stronger model<br/>Qwen2.5 3B"]
+    Stream["NDJSON response<br/>Route, text chunks, timing and usage"]
+    Bench["Benchmark runner<br/>Replay prompts and score answers"]
+
+    Client -->|"POST /v1/generate"| API
+    API --> Router
+    Router -->|"Fast lane"| Fast
+    Router -->|"Stronger lane"| Strong
+    Fast --> Stream
+    Strong --> Stream
     Stream --> Client
-    Replay["Benchmark runner"] --> API
-    Replay --> Results["Answer scores and time to first text"]
+    Bench <-->|"Send prompts and record results"| API
 ```
 
-The policy uses the caller-provided task type and prompt length. The benchmark shows what it gains in latency and model usage and what it gives up in exact-answer pass rate.
+For example, an automatic request marked as a short extraction goes to the fast model. If that model fails before any text reaches the client, the gateway can try the stronger model once. The benchmark shows what it gains in latency and model usage and what it gives up in exact-answer pass rate.
 
 ## Run locally
 
 Use Python 3.12 or 3.13.
 
 ```sh
+git clone https://github.com/basilyousif/2lane.git
+cd 2lane
 python -m venv .venv
 ```
 
