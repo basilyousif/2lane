@@ -1,0 +1,258 @@
+[
+  {
+    "id": "extract-01",
+    "task": "extract",
+    "prompt": "Return only the ticket ID. Mira closed support ticket TK-483 after updating the notes.",
+    "accepted": [
+      "TK-483"
+    ]
+  },
+  {
+    "id": "extract-02",
+    "task": "extract",
+    "prompt": "Return the invoice total as digits only. Subtotal 72 dollars, tax 8 dollars, total 80 dollars.",
+    "accepted": [
+      "80"
+    ]
+  },
+  {
+    "id": "extract-03",
+    "task": "extract",
+    "prompt": "Return only the room number. The badge is 276 and the meeting is in room 410.",
+    "accepted": [
+      "410"
+    ]
+  },
+  {
+    "id": "extract-04",
+    "task": "extract",
+    "prompt": "Return only the destination city. The train departs Denver and arrives in Omaha.",
+    "accepted": [
+      "Omaha"
+    ]
+  },
+  {
+    "id": "extract-05",
+    "task": "extract",
+    "prompt": "Return only the weekday. The report is scheduled for Friday and was drafted on Tuesday.",
+    "accepted": [
+      "Friday"
+    ]
+  },
+  {
+    "id": "extract-06",
+    "task": "extract",
+    "prompt": "Return only the email address. Name: Ezra. Contact: ezra@example.org. Status: active.",
+    "accepted": [
+      "ezra@example.org"
+    ]
+  },
+  {
+    "id": "extract-07",
+    "task": "extract",
+    "prompt": "Return only the new reference code. The old reference was XZ-09 and its replacement is PX-36.",
+    "accepted": [
+      "PX-36"
+    ]
+  },
+  {
+    "id": "extract-08",
+    "task": "extract",
+    "prompt": "Return only the quantity shipped as digits. We ordered 50 units, shipped 43 and held 7.",
+    "accepted": [
+      "43"
+    ]
+  },
+  {
+    "id": "classify-01",
+    "task": "classify",
+    "prompt": "Answer POSITIVE or NEGATIVE. The instructions were clear and the device worked perfectly.",
+    "accepted": [
+      "positive"
+    ]
+  },
+  {
+    "id": "classify-02",
+    "task": "classify",
+    "prompt": "Answer POSITIVE or NEGATIVE. The screen broke the first day and support never replied.",
+    "accepted": [
+      "negative"
+    ]
+  },
+  {
+    "id": "classify-03",
+    "task": "classify",
+    "prompt": "Answer BILLING or TECHNICAL. My payment was charged twice this month.",
+    "accepted": [
+      "billing"
+    ]
+  },
+  {
+    "id": "classify-04",
+    "task": "classify",
+    "prompt": "Answer BILLING or TECHNICAL. The app crashes every time I tap export.",
+    "accepted": [
+      "technical"
+    ]
+  },
+  {
+    "id": "classify-05",
+    "task": "classify",
+    "prompt": "Answer URGENT or ROUTINE. Our production system is completely offline.",
+    "accepted": [
+      "urgent"
+    ]
+  },
+  {
+    "id": "classify-06",
+    "task": "classify",
+    "prompt": "Answer URGENT or ROUTINE. Please update the help text at next month's regular review.",
+    "accepted": [
+      "routine"
+    ]
+  },
+  {
+    "id": "classify-07",
+    "task": "classify",
+    "prompt": "Answer SPORTS or WEATHER. The Wildcats won their final match in overtime.",
+    "accepted": [
+      "sports"
+    ]
+  },
+  {
+    "id": "classify-08",
+    "task": "classify",
+    "prompt": "Answer SPORTS or WEATHER. A heavy snow advisory starts tomorrow morning.",
+    "accepted": [
+      "weather"
+    ]
+  },
+  {
+    "id": "reason-01",
+    "task": "reason",
+    "prompt": "Return only the integer. A store discounts $80 by 25% and then charges 10% tax on the reduced price. What is the total?",
+    "accepted": [
+      "66"
+    ]
+  },
+  {
+    "id": "reason-02",
+    "task": "reason",
+    "prompt": "Return only the integer. A bus seats 36. There are 117 students and 10 adults. How many buses must they book?",
+    "accepted": [
+      "4"
+    ]
+  },
+  {
+    "id": "reason-03",
+    "task": "reason",
+    "prompt": "Return only a time in HH:MM. A meeting starts at 13:45 and runs 1 hour 50 minutes, then there is a 20 minute break. When is the break over?",
+    "accepted": [
+      "15:55"
+    ]
+  },
+  {
+    "id": "reason-04",
+    "task": "reason",
+    "prompt": "Return only a name. Jo is taller than Ana. Mia is shorter than Ana. Kai is taller than Jo. Who is second shortest?",
+    "accepted": [
+      "Ana"
+    ]
+  },
+  {
+    "id": "reason-05",
+    "task": "reason",
+    "prompt": "Return only YES or NO. All navy crates go upstairs. Box X is not upstairs. Can Box X be a navy crate?",
+    "accepted": [
+      "no"
+    ]
+  },
+  {
+    "id": "reason-06",
+    "task": "reason",
+    "prompt": "Return only the integer. There are 18 birds and each needs 3 grams of food per day. How many grams for 5 days?",
+    "accepted": [
+      "270"
+    ]
+  },
+  {
+    "id": "reason-07",
+    "task": "reason",
+    "prompt": "Return only a weekday. The deadline is 10 days after Wednesday. What weekday is the deadline?",
+    "accepted": [
+      "Saturday"
+    ]
+  },
+  {
+    "id": "reason-08",
+    "task": "reason",
+    "prompt": "Return only the integer. Pat has twice as many cards as Kim. Together they have 72. How many does Pat have?",
+    "accepted": [
+      "48"
+    ]
+  },
+  {
+    "id": "reason-09",
+    "task": "reason",
+    "prompt": "Return only a letter. Four jobs A, B, C and D run one at a time. B is before C, D is after C and A is before B. Which job is third?",
+    "accepted": [
+      "C"
+    ]
+  },
+  {
+    "id": "reason-10",
+    "task": "reason",
+    "prompt": "Return only YES or NO. Item Q is heavier than R. Item S is heavier than Q. Can R be heavier than S?",
+    "accepted": [
+      "no"
+    ]
+  },
+  {
+    "id": "reason-11",
+    "task": "reason",
+    "prompt": "Return only the integer. A recipe for 8 people uses 600 grams of rice. How many grams are needed for 14 people?",
+    "accepted": [
+      "1050"
+    ]
+  },
+  {
+    "id": "reason-12",
+    "task": "reason",
+    "prompt": "Return only the integer. A tank has 17 liters left. Adding 6 liters per minute, how many full minutes are needed to have at least 40 liters?",
+    "accepted": [
+      "4"
+    ]
+  },
+  {
+    "id": "general-01",
+    "task": "general",
+    "prompt": "Return only the capital city of Japan.",
+    "accepted": [
+      "Tokyo"
+    ]
+  },
+  {
+    "id": "general-02",
+    "task": "general",
+    "prompt": "Return only the chemical symbol for sodium.",
+    "accepted": [
+      "Na"
+    ]
+  },
+  {
+    "id": "general-03",
+    "task": "general",
+    "prompt": "Return only the planet that is closest to the Sun.",
+    "accepted": [
+      "Mercury"
+    ]
+  },
+  {
+    "id": "general-04",
+    "task": "general",
+    "prompt": "Return only the name of the author of Pride and Prejudice.",
+    "accepted": [
+      "Jane Austen"
+    ]
+  }
+]

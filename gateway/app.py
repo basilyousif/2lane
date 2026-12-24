@@ -11,8 +11,9 @@ from fastapi import FastAPI
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, ConfigDict, StringConstraints
 
-from gateway.backends import Backend, BackendError, Profile, TestBackend, Usage
+from gateway.backends import Backend, BackendError, TestBackend, Usage
 from gateway.ollama import OllamaBackend
+from gateway.routing import Mode, Task, choose_route
 
 
 class GenerateRequest(BaseModel):
@@ -21,7 +22,8 @@ class GenerateRequest(BaseModel):
     prompt: Annotated[
         str, StringConstraints(strict=True, strip_whitespace=True, min_length=1, max_length=4096)
     ]
-    profile: Profile = "strong"
+    profile: Mode = "auto"
+    task: Task = "general"
 
 
 def configured_backend() -> Backend:
@@ -51,9 +53,10 @@ def create_app(backend: Backend | None = None) -> FastAPI:
         async def events() -> AsyncIterator[str]:
             started = perf_counter()
             first_text_ms = None
-            yield frame("route", profile=request.profile, model=active_backend.model_for(request.profile))
+            route = choose_route(request.profile, request.task, request.prompt)
+            yield frame("route", profile=route.profile, model=active_backend.model_for(route.profile), reason=route.reason)
             try:
-                async with aclosing(active_backend.stream(request.prompt, request.profile)) as stream:
+                async with aclosing(active_backend.stream(request.prompt, route.profile)) as stream:
                     async for item in stream:
                         if isinstance(item, Usage):
                             yield frame(
