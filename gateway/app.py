@@ -15,6 +15,7 @@ from pydantic import BaseModel, ConfigDict, StringConstraints
 from gateway.backends import Backend, BackendError, TestBackend, Usage
 from gateway.ollama import OllamaBackend
 from gateway.routing import Mode, Task, choose_route
+from gateway.ticket_ids import TicketValidationError, checked_ticket_stream
 
 
 class GenerateRequest(BaseModel):
@@ -67,12 +68,16 @@ def create_app(
                 route = choose_route(request.profile, request.task, request.prompt)
                 profile = route.profile
                 reason = route.reason
-                attempts = 2 if request.profile == "auto" else 1
+                can_retry = request.profile == "auto" and (request.task != "ticket_id" or profile == "fast")
+                attempts = 2 if can_retry else 1
                 first_text_ms = None
 
                 for attempt in range(attempts):
                     try:
-                        async with aclosing(active_backend.stream(request.prompt, profile)) as stream:
+                        source = active_backend.stream(request.prompt, profile)
+                        if profile == "fast" and route.expected_ticket_id is not None:
+                            source = checked_ticket_stream(source, route.expected_ticket_id)
+                        async with aclosing(source) as stream:
                             while True:
                                 remaining = deadline - perf_counter()
                                 if remaining <= 0:
@@ -97,12 +102,15 @@ def create_app(
                     except TimeoutError:
                         yield frame("error", code="timeout")
                         return
-                    except (BackendError, StopAsyncIteration):
+                    except (BackendError, StopAsyncIteration) as error:
                         if first_text_ms is not None or attempt + 1 == attempts:
                             yield frame("error", code="upstream_error")
                             return
                         profile = "strong" if profile == "fast" else "fast"
-                        reason = "fallback_after_upstream_error"
+                        reason = (
+                            "fallback_after_ticket_validation" if isinstance(error, TicketValidationError)
+                            else "fallback_after_upstream_error"
+                        )
             finally:
                 active_requests -= 1
 

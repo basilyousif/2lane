@@ -82,13 +82,19 @@ python -m uvicorn gateway.app:app
 
 On Bash, use `export GATEWAY_OLLAMA_URL=http://127.0.0.1:11434` to set the address. Override model tags with `GATEWAY_FAST_MODEL` and `GATEWAY_STRONG_MODEL`. These instructions bind the gateway to loopback for a local demo.
 
-Use `profile: "fast"` or `profile: "strong"` to pick a model. The default `auto` routes extraction and classification prompts of up to 240 characters to the fast model. Set the request’s `task` to `extract`, `classify`, `reason`, or `general`. The default task is `general`, which routes to the strong model. Each route event includes the reason. The gateway reports time to first non-empty text chunk and total time in milliseconds. The test backend reports null token counts.
+Use `profile: "fast"` or `profile: "strong"` to pick a model. The default `auto` routes extraction and classification prompts of up to 240 characters to the fast model. Set the request’s `task` to `extract`, `classify`, `ticket_id`, `reason`, or `general`. The default task is `general`, which routes to the strong model. Each route event includes the reason. The gateway reports time to first non-empty text chunk and total time in milliseconds. The test backend reports null token counts.
+
+## Checked ticket IDs
+
+Send `{"task":"ticket_id","prompt":"Return only the ticket ID from: incident TK-483 is closed."}` with the default automatic profile. 2Lane uses the fast model for prompts of up to 240 characters that contain exactly one distinct ID of the form `TK-` followed by 3–8 digits. Repeating the same ID is allowed. Prompts with multiple IDs, no ID, or more than 240 characters go directly to the strong model.
+
+2Lane buffers up to 32 characters of fast-model output and checks that the complete answer is the source ID, allowing lowercase letters and surrounding whitespace. A rejected answer triggers one attempt on the strong model without revealing the discarded text. The route reason is `fallback_after_ticket_validation`. The strong model handles selection when several IDs appear and generates its response normally. [Ticket-ID benchmark](benchmarks/ticket-ids.md)
 
 ## Failure behavior
 
 Each gateway process accepts up to two active streams, with a 40-second deadline for each request. A rejected or failed stream ends with an `error` event containing `overloaded`, `timeout`, or `upstream_error`. Clients should check for a final `done` event before treating an HTTP 200 response as success.
 
-In automatic mode, an upstream failure before the first text chunk can select the other model once. The route event reports the model that produced visible text. Explicit profiles keep the selected model. A failure after text reaches the client ends the stream without replaying the prompt.
+In automatic mode, an upstream failure before the first text chunk can select the other model once. Ticket-ID requests already sent directly to the strong model stay on that model. The route event reports the model that produced visible text. Explicit profiles keep the selected model. A failure after text reaches the client ends the stream without replaying the prompt.
 
 Try `{"prompt":"Return only the ticket ID: TK-483.","task":"extract"}` for the fast route or `{"prompt":"Return only the total: 80 dollars with 25% off, then 10% tax.","task":"reason"}` for the strong route. The recorded replay includes a request from each of those task types.
 

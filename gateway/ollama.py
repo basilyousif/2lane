@@ -1,7 +1,7 @@
 """Stream local chat responses from Ollama's NDJSON API."""
 
 import json
-from collections.abc import AsyncIterator
+from collections.abc import AsyncGenerator
 
 import httpx
 
@@ -24,7 +24,7 @@ class OllamaBackend:
     def model_for(self, profile: Profile) -> str:
         return self.models[profile]
 
-    async def stream(self, prompt: str, profile: Profile) -> AsyncIterator[str | Usage]:
+    async def stream(self, prompt: str, profile: Profile) -> AsyncGenerator[str | Usage, None]:
         payload = {
             "model": self.model_for(profile),
             "messages": [{"role": "user", "content": prompt}],
