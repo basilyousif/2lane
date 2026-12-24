@@ -47,6 +47,12 @@ Start Ollama and pull `qwen2.5:0.5b` and `qwen2.5:3b`. Set `GATEWAY_OLLAMA_URL` 
 
 Use `profile: "fast"` or `profile: "strong"` to pick a model. The default `auto` routes extraction and classification prompts of up to 240 characters to the fast model. Set the request’s `task` to `extract`, `classify`, `reason`, or `general`. The default task is `general`, which routes to the strong model. Each route event includes the reason. The gateway reports time to first non-empty text chunk and total time in milliseconds. The test backend reports null token counts.
 
+## Failure behavior
+
+Each gateway process accepts up to two active streams, with a 40-second deadline for each request. A rejected or failed stream ends with an `error` event containing `overloaded`, `timeout`, or `upstream_error`. Clients should check for a final `done` event before treating an HTTP 200 response as success.
+
+In automatic mode, an upstream failure before the first text chunk can select the other model once. The route event reports the model that produced visible text. Explicit profiles keep the selected model. A failure after text reaches the client ends the stream without replaying the prompt.
+
 ## Verify
 
 ```sh
