@@ -8,19 +8,15 @@ import pytest
 import uvicorn
 
 from gateway.app import create_app
+from gateway.backends import TestBackend, Usage
 
 
 pytestmark = pytest.mark.anyio
 
 
 @pytest.fixture
-def anyio_backend():
-    return "asyncio"
-
-
-@pytest.fixture
 async def client():
-    transport = httpx.ASGITransport(app=create_app())
+    transport = httpx.ASGITransport(app=create_app(TestBackend()))
     async with httpx.AsyncClient(transport=transport, base_url="http://testserver") as client:
         yield client
 
@@ -43,6 +39,7 @@ async def test_health(client):
         {"prompt": ["hello"]},
         {"prompt": "a" * 4097},
         {"prompt": "hello", "model": "unknown"},
+        {"prompt": "hello", "profile": "missing"},
     ],
 )
 async def test_invalid_requests_are_rejected(client, body):
@@ -61,11 +58,15 @@ async def test_test_backend_response(client):
     response = await client.post("/v1/generate", json={"prompt": "hello"})
     assert response.status_code == 200
     assert response.headers["content-type"] == "application/x-ndjson"
-    assert [json.loads(line) for line in response.iter_lines()] == [
+    events = [json.loads(line) for line in response.iter_lines()]
+    assert events[:-1] == [
+        {"type": "route", "profile": "strong", "model": "test-strong"},
         {"type": "chunk", "text": "Test "},
         {"type": "chunk", "text": "response."},
-        {"type": "done"},
     ]
+    assert events[-1]["type"] == "done"
+    assert 0 <= events[-1]["first_text_ms"] <= events[-1]["total_ms"]
+    assert events[-1]["output_tokens"] is None
 
 
 async def test_prompt_at_the_limit_is_accepted(client):
@@ -76,11 +77,12 @@ async def test_prompt_at_the_limit_is_accepted(client):
 async def test_first_chunk_arrives_before_backend_finishes():
     allow_second_chunk = asyncio.Event()
 
-    class GatedBackend:
-        async def stream(self, prompt: str) -> AsyncIterator[str]:
+    class GatedBackend(TestBackend):
+        async def stream(self, prompt: str, profile: str) -> AsyncIterator[str | Usage]:
             yield prompt
             await allow_second_chunk.wait()
             yield "second"
+            yield Usage()
 
     app = create_app(GatedBackend())
     with socket.socket() as listener:
@@ -104,12 +106,11 @@ async def test_first_chunk_arrives_before_backend_finishes():
                     ) as response:
                         response.raise_for_status()
                         lines = response.aiter_lines()
+                        assert json.loads(await anext(lines))["type"] == "route"
                         assert json.loads(await anext(lines)) == {"type": "chunk", "text": "first"}
                         allow_second_chunk.set()
-                        assert [json.loads(line) async for line in lines] == [
-                            {"type": "chunk", "text": "second"},
-                            {"type": "done"},
-                        ]
+                        assert json.loads(await anext(lines)) == {"type": "chunk", "text": "second"}
+                        assert json.loads(await anext(lines))["type"] == "done"
         finally:
             allow_second_chunk.set()
             server.should_exit = True
